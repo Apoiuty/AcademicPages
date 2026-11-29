@@ -1,5 +1,19 @@
 [
   {
+    "title": "泥面人",
+    "raw_title": "看过泥面人",
+    "action": "看过",
+    "link": "https://movie.douban.com/subject/37154591/",
+    "subject_id": "37154591",
+    "media_type": "movie",
+    "rating": "推荐",
+    "stars": 4,
+    "poster": "",
+    "poster_url": "https://img2.doubanio.com/view/photo/s_ratio_poster/public/p2937582871.jpg",
+    "date": "2026-11-28",
+    "short_date": "11-28"
+  },
+  {
     "title": "愚者之夜",
     "raw_title": "看过愚者之夜",
     "action": "看过",
@@ -122,20 +136,6 @@
     "stars": 0,
     "poster": "images/douban/26429849.jpg",
     "poster_url": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2354077163.jpg",
-    "date": "2026-11-04",
-    "short_date": "11-04"
-  },
-  {
-    "title": "回路",
-    "raw_title": "想看回路",
-    "action": "想看",
-    "link": "https://movie.douban.com/subject/1308561/",
-    "subject_id": "1308561",
-    "media_type": "movie",
-    "rating": "",
-    "stars": 0,
-    "poster": "images/douban/1308561.jpg",
-    "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2632259074.jpg",
     "date": "2026-11-04",
     "short_date": "11-04"
   }
