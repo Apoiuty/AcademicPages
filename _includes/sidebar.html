@@ -7,6 +7,7 @@
     {% if site.data.douban and site.data.douban.size > 0 %}
       {% include douban-card.html %}
     {% endif %}
+    {% include visitor-stats-card.html %}
   {% endif %}
   {% if page.sidebar %}
     {% for s in page.sidebar %}
