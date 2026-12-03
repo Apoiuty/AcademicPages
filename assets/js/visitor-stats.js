@@ -1,13 +1,13 @@
 (function () {
   "use strict";
 
-  var CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes session cache
+  var CACHE_TTL_MS = 5 * 60 * 1000;
+  var SVG_W = 180;
+  var SVG_H = 48;
+  var PAD_X = 4;
+  var TOP_Y = 7;
+  var BASE_Y = 42;
 
-  /**
-   * Format a Date object as YYYY-MM-DD in local time.
-   * @param {Date} date
-   * @returns {string}
-   */
   function formatYMD(date) {
     var y = date.getFullYear();
     var m = String(date.getMonth() + 1).padStart(2, "0");
@@ -15,33 +15,17 @@
     return y + "-" + m + "-" + d;
   }
 
-  /**
-   * Format YYYY-MM-DD as MM-DD for compact chart labels.
-   * @param {string} ymd
-   * @returns {string}
-   */
   function formatShortDate(ymd) {
     if (!ymd || ymd.length < 10) return ymd || "-";
     return ymd.slice(5, 10);
   }
 
-  /**
-   * Return a new Date shifted by `days`.
-   * @param {Date} base
-   * @param {number} days
-   * @returns {Date}
-   */
   function addDays(base, days) {
     var copy = new Date(base.getFullYear(), base.getMonth(), base.getDate());
     copy.setDate(copy.getDate() + days);
     return copy;
   }
 
-  /**
-   * Format integer for KPI display.
-   * @param {number|null|undefined} num
-   * @returns {string}
-   */
   function formatNumber(num) {
     if (typeof num !== "number" || isNaN(num)) return "--";
     if (num >= 100000) {
@@ -50,11 +34,6 @@
     return num.toLocaleString("en-US");
   }
 
-  /**
-   * Parse GoatCounter formatted count string (e.g. "1,234") into integer.
-   * @param {string|number} raw
-   * @returns {number}
-   */
   function parseCount(raw) {
     if (typeof raw === "number") return raw;
     if (!raw) return 0;
@@ -62,25 +41,16 @@
     return digits ? parseInt(digits, 10) : 0;
   }
 
-  /**
-   * Fetch a single range count from GoatCounter public JSON endpoint.
-   * Returns 0 on HTTP 404 (no hits recorded for that range yet).
-   * @param {string} gcCode
-   * @param {string} [startYMD]
-   * @param {string} [endYMD]
-   * @returns {Promise<number>}
-   */
   function fetchGoatCounterCount(gcCode, startYMD, endYMD) {
-    var baseUrl = "https://" + encodeURIComponent(gcCode) + ".goatcounter.com/counter/TOTAL.json";
+    var baseUrl =
+      "https://" + encodeURIComponent(gcCode) + ".goatcounter.com/counter/TOTAL.json";
     var params = [];
     if (startYMD) params.push("start=" + encodeURIComponent(startYMD));
     if (endYMD) params.push("end=" + encodeURIComponent(endYMD));
     var url = params.length ? baseUrl + "?" + params.join("&") : baseUrl;
 
     return fetch(url, { mode: "cors", credentials: "omit" }).then(function (resp) {
-      if (resp.status === 404) {
-        return 0;
-      }
+      if (resp.status === 404) return 0;
       if (!resp.ok) {
         var err = new Error("HTTP " + resp.status);
         err.status = resp.status;
@@ -92,27 +62,22 @@
     });
   }
 
-  /**
-   * Fetch live total, 30d, 7d, today, and daily breakdown from GoatCounter.
-   * @param {string} gcCode
-   * @param {number} recentDays
-   * @returns {Promise<object>}
-   */
   function fetchLiveStats(gcCode, recentDays) {
     var now = new Date();
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var tomorrowYMD = formatYMD(addDays(today, 1));
     var start30YMD = formatYMD(addDays(today, -29));
-    var daysCount = Math.max(1, Math.min(14, recentDays || 7));
+    var daysCount = Math.max(2, Math.min(14, recentDays || 7));
 
     var dayQueries = [];
     for (var offset = daysCount - 1; offset >= 0; offset--) {
       var dStart = addDays(today, -offset);
       var dEnd = addDays(dStart, 1);
+      var ymd = formatYMD(dStart);
       dayQueries.push({
-        date: formatYMD(dStart),
-        short_date: formatShortDate(formatYMD(dStart)),
-        promise: fetchGoatCounterCount(gcCode, formatYMD(dStart), formatYMD(dEnd))
+        date: ymd,
+        short_date: formatShortDate(ymd),
+        promise: fetchGoatCounterCount(gcCode, ymd, formatYMD(dEnd))
       });
     }
 
@@ -135,14 +100,10 @@
         })
       )
     ]).then(function (results) {
-      var total = results[0];
-      var last30 = results[1];
-      var sepWeek = results[2];
       var daily = results[3];
-
       var todayViews = daily.length ? daily[daily.length - 1].views : 0;
       var last7 = needSeparate7d
-        ? sepWeek
+        ? results[2]
         : daily.slice(-7).reduce(function (acc, item) {
             return acc + item.views;
           }, 0);
@@ -151,8 +112,8 @@
         source: "live",
         today: todayViews,
         last_7_days: last7,
-        last_30_days: last30,
-        total: total,
+        last_30_days: results[1],
+        total: results[0],
         daily: daily,
         updated_at: new Date().toISOString()
       };
@@ -160,23 +121,191 @@
   }
 
   /**
-   * Render stats payload into the sidebar card DOM.
-   * @param {HTMLElement} card
-   * @param {object} data
-   * @param {number} recentDays
-   * @param {string} lang
+   * Build monotone-clamped cubic Bezier SVG paths so curves stay smooth without overshooting.
+   * @param {Array<{x: number, y: number}>} pts
+   * @returns {{line: string, area: string}}
    */
+  function buildSparklinePaths(pts) {
+    if (!pts.length) {
+      return {
+        line: "M0," + BASE_Y + " L" + SVG_W + "," + BASE_Y,
+        area:
+          "M0," +
+          BASE_Y +
+          " L" +
+          SVG_W +
+          "," +
+          BASE_Y +
+          " L" +
+          SVG_W +
+          "," +
+          SVG_H +
+          " L0," +
+          SVG_H +
+          " Z"
+      };
+    }
+
+    if (pts.length === 1) {
+      var p = pts[0];
+      return {
+        line: "M0," + p.y + " L" + SVG_W + "," + p.y,
+        area:
+          "M0," +
+          p.y +
+          " L" +
+          SVG_W +
+          "," +
+          p.y +
+          " L" +
+          SVG_W +
+          "," +
+          SVG_H +
+          " L0," +
+          SVG_H +
+          " Z"
+      };
+    }
+
+    var d = "M" + pts[0].x.toFixed(1) + "," + pts[0].y.toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i];
+      var p1 = pts[i + 1];
+      var midX = ((p0.x + p1.x) / 2).toFixed(1);
+      d +=
+        " C" +
+        midX +
+        "," +
+        p0.y.toFixed(1) +
+        " " +
+        midX +
+        "," +
+        p1.y.toFixed(1) +
+        " " +
+        p1.x.toFixed(1) +
+        "," +
+        p1.y.toFixed(1);
+    }
+
+    var first = pts[0];
+    var last = pts[pts.length - 1];
+    var area =
+      d +
+      " L" +
+      last.x.toFixed(1) +
+      "," +
+      SVG_H +
+      " L" +
+      first.x.toFixed(1) +
+      "," +
+      SVG_H +
+      " Z";
+
+    return { line: d, area: area };
+  }
+
+  function renderSparkline(card, dailyList, lang) {
+    var box = card.querySelector("#ac-stats-sparkline-box");
+    var lineEl = card.querySelector("#ac-stats-line-path");
+    var areaEl = card.querySelector("#ac-stats-area-path");
+    var guideEl = card.querySelector("#ac-stats-hover-guide");
+    var dotEl = card.querySelector("#ac-stats-active-dot");
+    var readoutEl = card.querySelector("#ac-stats-readout");
+    var axisStartEl = card.querySelector("#ac-stats-axis-start");
+    var isZh = lang === "zh";
+
+    if (!box || !lineEl || !areaEl || !dailyList.length) return;
+
+    var maxViews = dailyList.reduce(function (mx, item) {
+      return Math.max(mx, item.views || 0);
+    }, 0);
+    var sumViews = dailyList.reduce(function (sum, item) {
+      return sum + (item.views || 0);
+    }, 0);
+    var avgViews = Math.round(sumViews / dailyList.length);
+    var defaultReadout = isZh
+      ? "日均 " + formatNumber(avgViews)
+      : "Avg " + formatNumber(avgViews) + "/d";
+
+    if (readoutEl) {
+      readoutEl.textContent = defaultReadout;
+      readoutEl.classList.remove("is-active");
+    }
+
+    if (axisStartEl) {
+      axisStartEl.textContent =
+        dailyList[0].short_date || formatShortDate(dailyList[0].date);
+    }
+
+    var spanX = SVG_W - PAD_X * 2;
+    var spanY = BASE_Y - TOP_Y;
+    var pts = dailyList.map(function (item, idx) {
+      var t = dailyList.length > 1 ? idx / (dailyList.length - 1) : 1;
+      var x = PAD_X + t * spanX;
+      var ratio = maxViews > 0 ? (item.views || 0) / maxViews : 0;
+      var y = BASE_Y - ratio * spanY;
+      return {
+        x: x,
+        y: y,
+        xPct: (x / SVG_W) * 100,
+        yPct: (y / SVG_H) * 100,
+        label: item.short_date || formatShortDate(item.date),
+        views: item.views || 0
+      };
+    });
+
+    var paths = buildSparklinePaths(pts);
+    lineEl.setAttribute("d", paths.line);
+    areaEl.setAttribute("d", paths.area);
+
+    function highlightPoint(idx, showReadout) {
+      var pt = pts[idx];
+      if (!pt) return;
+      if (dotEl) {
+        dotEl.style.left = pt.xPct.toFixed(2) + "%";
+        dotEl.style.top = pt.yPct.toFixed(2) + "%";
+        dotEl.classList.add("is-visible");
+      }
+      if (guideEl) {
+        guideEl.style.left = pt.xPct.toFixed(2) + "%";
+        if (showReadout) {
+          guideEl.classList.add("is-visible");
+        } else {
+          guideEl.classList.remove("is-visible");
+        }
+      }
+      if (readoutEl) {
+        if (showReadout) {
+          readoutEl.textContent = pt.label + " · " + formatNumber(pt.views);
+          readoutEl.classList.add("is-active");
+        } else {
+          readoutEl.textContent = defaultReadout;
+          readoutEl.classList.remove("is-active");
+        }
+      }
+    }
+
+    highlightPoint(pts.length - 1, false);
+
+    box.onmousemove = function (evt) {
+      var rect = box.getBoundingClientRect();
+      if (!rect.width) return;
+      var rel = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
+      var idx = Math.round(rel * (pts.length - 1));
+      highlightPoint(idx, true);
+    };
+    box.onmouseleave = function () {
+      highlightPoint(pts.length - 1, false);
+    };
+  }
+
   function renderStatsCard(card, data, recentDays, lang) {
     if (!data) return;
 
-    var isZh = lang === "zh";
     var elToday = card.querySelector("#ac-stat-today");
     var el7d = card.querySelector("#ac-stat-7d");
     var el30d = card.querySelector("#ac-stat-30d");
     var elTotal = card.querySelector("#ac-stat-total");
-    var elBars = card.querySelector("#ac-stats-bars");
-    var elReadout = card.querySelector("#ac-stats-readout");
-    var elFooter = card.querySelector("#ac-stats-footer");
     var elLiveDot = card.querySelector("#ac-stats-live-dot");
 
     if (elToday) elToday.textContent = formatNumber(data.today);
@@ -193,97 +322,11 @@
     }
 
     var dailyList = Array.isArray(data.daily) ? data.daily.slice(-recentDays) : [];
-    if (elBars && dailyList.length > 0) {
-      var maxViews = dailyList.reduce(function (mx, item) {
-        return Math.max(mx, item.views || 0);
-      }, 0);
-
-      var avgViews = Math.round(
-        dailyList.reduce(function (sum, item) {
-          return sum + (item.views || 0);
-        }, 0) / dailyList.length
-      );
-      var defaultReadout = isZh
-        ? "日均 " + formatNumber(avgViews)
-        : "Avg " + formatNumber(avgViews) + "/d";
-
-      if (elReadout) elReadout.textContent = defaultReadout;
-
-      elBars.innerHTML = "";
-      dailyList.forEach(function (item, idx) {
-        var views = item.views || 0;
-        var ratio = maxViews > 0 ? Math.round((views / maxViews) * 100) : 0;
-        var heightPct = views > 0 ? Math.max(12, ratio) : 6;
-        var isToday = idx === dailyList.length - 1;
-
-        var col = document.createElement("div");
-        col.className = "ac-stats-bar-col" + (isToday ? " is-today" : "");
-        col.setAttribute("tabindex", "0");
-        var labelText = item.short_date || formatShortDate(item.date);
-        var ariaText = labelText + ": " + views + (isZh ? " 次访问" : " views");
-        col.setAttribute("aria-label", ariaText);
-        col.setAttribute("title", ariaText);
-
-        var track = document.createElement("div");
-        track.className = "ac-stats-bar-track";
-
-        var fill = document.createElement("div");
-        fill.className = "ac-stats-bar-fill" + (views === 0 ? " is-zero" : "");
-        fill.style.height = heightPct + "%";
-
-        var lbl = document.createElement("span");
-        lbl.className = "ac-stats-bar-label";
-        // For 14-day view, show every other day label to keep spacing crisp
-        if (dailyList.length > 8 && idx % 2 === 1 && !isToday) {
-          lbl.textContent = "";
-        } else {
-          lbl.textContent = labelText.slice(-2);
-        }
-
-        track.appendChild(fill);
-        col.appendChild(track);
-        col.appendChild(lbl);
-
-        var showDayReadout = function () {
-          if (elReadout) {
-            elReadout.textContent =
-              labelText + " · " + formatNumber(views) + (isZh ? " 次" : " views");
-            elReadout.classList.add("is-active");
-          }
-        };
-        var resetReadout = function () {
-          if (elReadout) {
-            elReadout.textContent = defaultReadout;
-            elReadout.classList.remove("is-active");
-          }
-        };
-
-        col.addEventListener("mouseenter", showDayReadout);
-        col.addEventListener("focus", showDayReadout);
-        col.addEventListener("mouseleave", resetReadout);
-        col.addEventListener("blur", resetReadout);
-
-        elBars.appendChild(col);
-      });
-    }
-
-    if (elFooter && data.updated_at) {
-      var dateStr = String(data.updated_at).slice(0, 10);
-      var noteEl = elFooter.querySelector(".ac-stats-note");
-      if (noteEl) {
-        if (data.source === "live") {
-          noteEl.textContent = isZh ? "GoatCounter 实时数据" : "Live via GoatCounter";
-        } else {
-          noteEl.textContent = isZh ? "同步于 " + dateStr : "Synced " + dateStr;
-        }
-      }
+    if (dailyList.length > 0) {
+      renderSparkline(card, dailyList, lang);
     }
   }
 
-  /**
-   * Read static analytics JSON embedded at Jekyll build time (if present).
-   * @returns {object|null}
-   */
   function readStaticStats() {
     var el = document.getElementById("ac-visitor-static-data");
     if (!el) return null;
@@ -315,7 +358,7 @@
 
     if (!gcCode) return;
 
-    var cacheKey = "ac_gc_stats_" + gcCode + "_" + recentDays;
+    var cacheKey = "ac_gc_stats_v2_" + gcCode + "_" + recentDays;
     try {
       var cachedRaw = sessionStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -326,7 +369,7 @@
         }
       }
     } catch (_e) {
-      // Ignore storage restrictions
+      // Ignore storage errors
     }
 
     fetchLiveStats(gcCode, recentDays)
@@ -342,24 +385,19 @@
         }
       })
       .catch(function (err) {
-        // Keep static snapshot if available; otherwise show unobtrusive fallback note
         if (!staticData) {
-          var noteEl = card.querySelector(".ac-stats-note");
-          if (noteEl) {
-            if (err && err.status === 403) {
-              noteEl.textContent = isZh
-                ? "请在 GoatCounter 开启公开计数"
-                : "Enable public counter in GoatCounter";
-            } else {
-              noteEl.textContent = isZh
-                ? "暂无法连接 GoatCounter"
-                : "Stats temporarily unavailable";
-            }
+          var msgEl = card.querySelector("#ac-stats-status-msg");
+          if (msgEl) {
+            msgEl.hidden = false;
+            msgEl.textContent =
+              err && err.status === 403
+                ? isZh
+                  ? "请在 GoatCounter 开启公开计数"
+                  : "Enable public counter"
+                : isZh
+                  ? "统计服务暂不可达"
+                  : "Stats unavailable";
           }
-          var loadingCols = card.querySelectorAll(".ac-stats-bar-col.is-loading");
-          loadingCols.forEach(function (col) {
-            col.classList.remove("is-loading");
-          });
         }
       });
   }

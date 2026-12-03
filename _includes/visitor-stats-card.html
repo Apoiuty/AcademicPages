@@ -16,85 +16,86 @@
        data-lang="{% if is_zh %}zh{% else %}en{% endif %}">
     <div class="ac-stats-header">
       <div class="ac-stats-title">
-        <i class="fas fa-chart-column ac-stats-icon" aria-hidden="true"></i>
-        {% if is_zh %}
-          <span>访问统计</span>
-        {% else %}
-          <span>Visitor Stats</span>
-        {% endif %}
+        <i class="fas fa-chart-line ac-stats-icon" aria-hidden="true"></i>
+        <span>{% if is_zh %}访问统计{% else %}Visits{% endif %}</span>
       </div>
       {% if gc_code != "" %}
-        <a href="https://{{ gc_code }}.goatcounter.com" target="_blank" rel="noopener noreferrer" class="ac-stats-link" title="{% if is_zh %}查看完整统计面板{% else %}Open analytics dashboard{% endif %}">
+        <a href="https://{{ gc_code }}.goatcounter.com"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="ac-stats-badge"
+           title="{% if is_zh %}GoatCounter 实时统计 · 点击查看完整面板{% else %}GoatCounter Analytics · Open dashboard{% endif %}">
           <span class="ac-stats-live-dot" id="ac-stats-live-dot" aria-hidden="true"></span>
-          <span>{% if is_zh %}详情{% else %}Live{% endif %}</span>
-          <i class="fas fa-arrow-up-right-from-square" style="font-size: 0.68rem;" aria-hidden="true"></i>
+          <span>{% if is_zh %}实时{% else %}Live{% endif %}</span>
         </a>
       {% endif %}
     </div>
 
-    <div class="ac-stats-kpis">
-      <div class="ac-stats-kpi">
-        <span class="ac-stats-kpi-label">{% if is_zh %}今日{% else %}Today{% endif %}</span>
-        <span class="ac-stats-kpi-value" id="ac-stat-today">
+    <div class="ac-stats-metrics">
+      <div class="ac-stats-metric">
+        <span class="ac-stats-metric-label">{% if is_zh %}今日{% else %}Today{% endif %}</span>
+        <span class="ac-stats-metric-value" id="ac-stat-today">
           {% if stats_data and stats_data.today != nil %}{{ stats_data.today }}{% else %}--{% endif %}
         </span>
       </div>
-      <div class="ac-stats-kpi">
-        <span class="ac-stats-kpi-label">{% if is_zh %}近 7 日{% else %}7 Days{% endif %}</span>
-        <span class="ac-stats-kpi-value" id="ac-stat-7d">
+      <div class="ac-stats-metric">
+        <span class="ac-stats-metric-label">{% if is_zh %}7日{% else %}7d{% endif %}</span>
+        <span class="ac-stats-metric-value" id="ac-stat-7d">
           {% if stats_data and stats_data.last_7_days != nil %}{{ stats_data.last_7_days }}{% else %}--{% endif %}
         </span>
       </div>
-      <div class="ac-stats-kpi">
-        <span class="ac-stats-kpi-label">{% if is_zh %}近 30 日{% else %}30 Days{% endif %}</span>
-        <span class="ac-stats-kpi-value" id="ac-stat-30d">
+      <div class="ac-stats-metric">
+        <span class="ac-stats-metric-label">{% if is_zh %}30日{% else %}30d{% endif %}</span>
+        <span class="ac-stats-metric-value" id="ac-stat-30d">
           {% if stats_data and stats_data.last_30_days != nil %}{{ stats_data.last_30_days }}{% else %}--{% endif %}
         </span>
       </div>
-      <div class="ac-stats-kpi">
-        <span class="ac-stats-kpi-label">{% if is_zh %}累计{% else %}Total{% endif %}</span>
-        <span class="ac-stats-kpi-value" id="ac-stat-total">
+      <div class="ac-stats-metric">
+        <span class="ac-stats-metric-label">{% if is_zh %}累计{% else %}Total{% endif %}</span>
+        <span class="ac-stats-metric-value" id="ac-stat-total">
           {% if stats_data and stats_data.total != nil %}{{ stats_data.total }}{% else %}--{% endif %}
         </span>
       </div>
     </div>
 
-    <div class="ac-stats-chart-section">
+    <div class="ac-stats-chart-wrap">
       <div class="ac-stats-chart-meta">
         <span class="ac-stats-chart-title">
-          {% if is_zh %}近 {{ recent_days }} 日趋势{% else %}Last {{ recent_days }} Days{% endif %}
+          {% if is_zh %}近{{ recent_days }}日{% else %}Last {{ recent_days }}d{% endif %}
         </span>
         <span class="ac-stats-chart-readout" id="ac-stats-readout">
-          {% if is_zh %}悬停柱状图查看{% else %}Hover bars{% endif %}
+          {% if is_zh %}日均 --{% else %}Avg --{% endif %}
         </span>
       </div>
-      <div class="ac-stats-bars" id="ac-stats-bars" role="img" aria-label="{% if is_zh %}近期每日访问量柱状图{% else %}Recent daily visitors bar chart{% endif %}">
-        {% for i in (1..recent_days) %}
-          <div class="ac-stats-bar-col is-loading">
-            <div class="ac-stats-bar-track">
-              <div class="ac-stats-bar-fill" style="height: 20%;"></div>
-            </div>
-            <span class="ac-stats-bar-label">-</span>
-          </div>
-        {% endfor %}
+
+      <div class="ac-stats-sparkline-box" id="ac-stats-sparkline-box">
+        <svg class="ac-stats-svg"
+             id="ac-stats-svg"
+             viewBox="0 0 180 48"
+             preserveAspectRatio="none"
+             role="img"
+             aria-label="{% if is_zh %}近期每日访问趋势图{% else %}Recent daily visits trend{% endif %}">
+          <defs>
+            <linearGradient id="ac-stats-area-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--ac-primary)" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="var(--ac-primary)" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="42" x2="180" y2="42" class="ac-stats-baseline" vector-effect="non-scaling-stroke" />
+          <path id="ac-stats-area-path" class="ac-stats-area" d="M0,42 L180,42 L180,46 L0,46 Z" />
+          <path id="ac-stats-line-path" class="ac-stats-line" d="M0,42 L180,42" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="ac-stats-hover-guide" id="ac-stats-hover-guide"></div>
+        <div class="ac-stats-active-dot" id="ac-stats-active-dot"></div>
+      </div>
+
+      <div class="ac-stats-axis" id="ac-stats-axis">
+        <span id="ac-stats-axis-start">--</span>
+        <span id="ac-stats-axis-end">{% if is_zh %}今日{% else %}Today{% endif %}</span>
       </div>
     </div>
 
-    <div class="ac-stats-footer" id="ac-stats-footer">
-      {% if gc_code == "" and stats_data == nil %}
-        <span class="ac-stats-note">
-          {% if is_zh %}请在 _config.yml 中配置 GoatCounter{% else %}Set goatcounter.code in _config.yml{% endif %}
-        </span>
-      {% elsif stats_data and stats_data.updated_at %}
-        <span class="ac-stats-note">
-          {% if is_zh %}同步于 {{ stats_data.updated_at | slice: 0, 10 }}{% else %}Synced {{ stats_data.updated_at | slice: 0, 10 }}{% endif %}
-        </span>
-      {% else %}
-        <span class="ac-stats-note">
-          {% if is_zh %}由 GoatCounter 提供统计{% else %}Powered by GoatCounter{% endif %}
-        </span>
-      {% endif %}
-    </div>
+    <div class="ac-stats-status-msg" id="ac-stats-status-msg" hidden></div>
 
     {% if stats_data %}
       <script type="application/json" id="ac-visitor-static-data">{{ stats_data | jsonify }}</script>
