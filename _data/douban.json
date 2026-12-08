@@ -1,5 +1,47 @@
 [
   {
+    "title": "悲惨世界",
+    "raw_title": "想看悲惨世界",
+    "action": "想看",
+    "link": "https://movie.douban.com/subject/36778103/",
+    "subject_id": "36778103",
+    "media_type": "movie",
+    "rating": "",
+    "stars": 0,
+    "poster": "images/douban/36778103.jpg",
+    "poster_url": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2937801208.jpg",
+    "date": "2026-12-07",
+    "short_date": "12-07"
+  },
+  {
+    "title": "沙丘3",
+    "raw_title": "想看沙丘3",
+    "action": "想看",
+    "link": "https://movie.douban.com/subject/36787273/",
+    "subject_id": "36787273",
+    "media_type": "movie",
+    "rating": "",
+    "stars": 0,
+    "poster": "images/douban/36787273.jpg",
+    "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2937021716.jpg",
+    "date": "2026-12-07",
+    "short_date": "12-07"
+  },
+  {
+    "title": "一切如你所见",
+    "raw_title": "看过一切如你所见",
+    "action": "看过",
+    "link": "https://movie.douban.com/subject/38643086/",
+    "subject_id": "38643086",
+    "media_type": "movie",
+    "rating": "推荐",
+    "stars": 4,
+    "poster": "images/douban/38643086.jpg",
+    "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2936729175.jpg",
+    "date": "2026-12-07",
+    "short_date": "12-07"
+  },
+  {
     "title": "峡湾",
     "raw_title": "想看峡湾",
     "action": "想看",
@@ -10,20 +52,6 @@
     "stars": 0,
     "poster": "images/douban/37168181.jpg",
     "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2935830446.jpg",
-    "date": "2026-11-30",
-    "short_date": "11-30"
-  },
-  {
-    "title": "一切如你所见",
-    "raw_title": "想看一切如你所见",
-    "action": "想看",
-    "link": "https://movie.douban.com/subject/38643086/",
-    "subject_id": "38643086",
-    "media_type": "movie",
-    "rating": "",
-    "stars": 0,
-    "poster": "images/douban/38643086.jpg",
-    "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2936729175.jpg",
     "date": "2026-11-30",
     "short_date": "11-30"
   },
@@ -108,34 +136,6 @@
     "stars": 0,
     "poster": "images/douban/35282951.jpg",
     "poster_url": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2783855500.jpg",
-    "date": "2026-11-12",
-    "short_date": "11-12"
-  },
-  {
-    "title": "博很恐惧",
-    "raw_title": "想看博很恐惧",
-    "action": "想看",
-    "link": "https://movie.douban.com/subject/35381711/",
-    "subject_id": "35381711",
-    "media_type": "movie",
-    "rating": "",
-    "stars": 0,
-    "poster": "images/douban/35381711.jpg",
-    "poster_url": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2886073087.jpg",
-    "date": "2026-11-12",
-    "short_date": "11-12"
-  },
-  {
-    "title": "另一个妈妈",
-    "raw_title": "看过另一个妈妈",
-    "action": "看过",
-    "link": "https://movie.douban.com/subject/37317907/",
-    "subject_id": "37317907",
-    "media_type": "movie",
-    "rating": "还行",
-    "stars": 3,
-    "poster": "images/douban/37317907.jpg",
-    "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2935858295.jpg",
     "date": "2026-11-12",
     "short_date": "11-12"
   }
