@@ -65,6 +65,112 @@
       alert('Failed to copy. Please select and copy manually.');
     });
   }
+
+  // 3. Research Landscape Block Diagram Navigation & Modal
+  function toggleRlBlock(btn) {
+    var wrap = btn.closest('.ac-rl-block-wrap');
+    if (!wrap) return;
+    var drawer = wrap.querySelector('.ac-rl-block-drawer');
+    if (!drawer) return;
+    var willOpen = drawer.hidden;
+
+    // Accordion behavior inside right-hand panel: collapse other open blocks
+    var card = btn.closest('.ac-rl-card');
+    if (card) {
+      card.querySelectorAll('.ac-rl-block[aria-expanded="true"]').forEach(function(otherBtn) {
+        if (otherBtn !== btn) {
+          otherBtn.setAttribute('aria-expanded', 'false');
+          var otherWrap = otherBtn.closest('.ac-rl-block-wrap');
+          var otherDrawer = otherWrap ? otherWrap.querySelector('.ac-rl-block-drawer') : null;
+          if (otherDrawer) otherDrawer.hidden = true;
+        }
+      });
+    }
+
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    drawer.hidden = !willOpen;
+  }
+
+  function selectModalBlock(btn) {
+    var modal = document.getElementById('ac-rl-modal');
+    if (!modal) return;
+    var wasActive = btn.classList.contains('is-active');
+    clearModalBlock();
+    if (wasActive) return;
+
+    var tpl = btn.querySelector('template.ac-rl-modal-tpl');
+    if (!tpl) return;
+    var frag = tpl.content.cloneNode(true);
+    var headInfo = frag.querySelector('.ac-rl-drawer-head-info');
+    var grid = frag.querySelector('.ac-rl-drawer-grid');
+
+    var headerEl = document.getElementById('ac-rl-modal-drawer-header');
+    var bodyEl = document.getElementById('ac-rl-modal-drawer-body');
+    var emptyEl = document.getElementById('ac-rl-modal-drawer-empty');
+    var contentEl = document.getElementById('ac-rl-modal-drawer-content');
+    if (!headerEl || !bodyEl || !emptyEl || !contentEl) return;
+
+    headerEl.innerHTML = '';
+    bodyEl.innerHTML = '';
+    if (headInfo) headerEl.appendChild(headInfo);
+    if (grid) bodyEl.appendChild(grid);
+
+    btn.classList.add('is-active');
+    emptyEl.hidden = true;
+    contentEl.hidden = false;
+  }
+
+  function clearModalBlock() {
+    var modal = document.getElementById('ac-rl-modal');
+    if (modal) {
+      modal.querySelectorAll('.ac-rl-block--modal.is-active').forEach(function(b) {
+        b.classList.remove('is-active');
+      });
+    }
+    var emptyEl = document.getElementById('ac-rl-modal-drawer-empty');
+    var contentEl = document.getElementById('ac-rl-modal-drawer-content');
+    if (emptyEl) emptyEl.hidden = false;
+    if (contentEl) contentEl.hidden = true;
+  }
+
+  function jumpToPubCard(event, cardId, fromModal) {
+    var target = document.getElementById(cardId);
+    if (!target) return;
+    if (event) event.preventDefault();
+    if (fromModal) {
+      closeResearchMapModal();
+    }
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.classList.remove('is-rl-highlighted');
+    void target.offsetWidth;
+    target.classList.add('is-rl-highlighted');
+    setTimeout(function() {
+      target.classList.remove('is-rl-highlighted');
+    }, 2200);
+  }
+
+  function openResearchMapModal() {
+    var modal = document.getElementById('ac-rl-modal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeResearchMapModal() {
+    var modal = document.getElementById('ac-rl-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      var modal = document.getElementById('ac-rl-modal');
+      if (modal && !modal.hidden) {
+        closeResearchMapModal();
+      }
+    }
+  });
 </script>
 
 <!-- end custom footer snippets -->

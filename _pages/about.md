@@ -1,6 +1,7 @@
 ---
 permalink: /
 author_profile: true
+research_map: true
 redirect_from: 
   - /about/
   - /about.html

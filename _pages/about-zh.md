@@ -1,6 +1,7 @@
 ---
 permalink: /zh/
 author_profile: true
+research_map: true
 redirect_from: 
   - /zh.html
   - /cn/

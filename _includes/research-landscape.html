@@ -1,0 +1,400 @@
+{% assign rl = site.data.research_landscape %}
+{% if rl %}
+  {% assign is_zh = false %}
+  {% if page.url contains '/zh/' %}
+    {% assign is_zh = true %}
+  {% endif %}
+
+  <aside class="ac-research-aside" aria-label="{% if is_zh %}全局研究图景框图{% else %}Global Research Landscape Block Diagram{% endif %}">
+    <div class="ac-rl-card">
+      <!-- Top Header -->
+      <div class="ac-rl-header">
+        <div class="ac-rl-header-meta">
+          <span class="ac-rl-eyebrow">
+            <i class="fas fa-diagram-project" aria-hidden="true"></i>
+            {% if is_zh %}{{ rl.theme.badge_zh }}{% else %}{{ rl.theme.badge_en }}{% endif %}
+          </span>
+          <button type="button" class="ac-rl-expand-btn" onclick="openResearchMapModal()" title="{% if is_zh %}展开横向全景框图{% else %}Open panoramic block diagram{% endif %}">
+            <i class="fas fa-expand" aria-hidden="true"></i>
+            <span>{% if is_zh %}全景{% else %}Expand{% endif %}</span>
+          </button>
+        </div>
+        <h3 class="ac-rl-grand-title">
+          {% if is_zh %}{{ rl.theme.title_zh }}{% else %}{{ rl.theme.title_en }}{% endif %}
+        </h3>
+        <p class="ac-rl-grand-sub">
+          {% if is_zh %}{{ rl.theme.subtitle_zh }}{% else %}{{ rl.theme.subtitle_en }}{% endif %}
+        </p>
+      </div>
+
+      <!-- Outer Grand-Theme Frame (Core Block Diagram Only) -->
+      <div class="ac-rl-frame">
+        <!-- Layer 0: Overarching Paradigm -->
+        <div class="ac-rl-paradigm-box">
+          <div class="ac-rl-box-head">
+            <span class="ac-rl-stage-pill ac-rl-pill-paradigm">
+              <i class="fas fa-compass" aria-hidden="true"></i>
+              {% if is_zh %}{{ rl.paradigm.tag_zh }}{% else %}{{ rl.paradigm.tag_en }}{% endif %}
+            </span>
+            <span class="ac-rl-dim-pill">{% if is_zh %}{{ rl.paradigm.dim_zh }}{% else %}{{ rl.paradigm.dim_en }}{% endif %}</span>
+          </div>
+
+          <div class="ac-rl-block-wrap">
+            <button type="button"
+                    class="ac-rl-block ac-rl-block--paradigm"
+                    aria-expanded="false"
+                    onclick="toggleRlBlock(this)">
+              <span class="ac-rl-block-main">
+                <span class="ac-rl-block-title">
+                  {% if is_zh %}{{ rl.paradigm.block_title_zh }}{% else %}{{ rl.paradigm.block_title_en }}{% endif %}
+                </span>
+              </span>
+              <span class="ac-rl-block-right">
+                <span class="ac-rl-count-pill">{{ rl.paradigm.items.size }}{% if is_zh %} 篇{% endif %}</span>
+                <i class="fas fa-chevron-down ac-rl-chev" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="ac-rl-block-drawer" hidden>
+              {% for item in rl.paradigm.items %}
+                <a href="#{{ item.id }}"
+                   class="ac-rl-paper-item"
+                   onclick="jumpToPubCard(event, '{{ item.id }}')">
+                  <div class="ac-rl-paper-title">
+                    {% if item.first_author %}<span class="ac-rl-star">★</span>{% endif %}
+                    {% if is_zh %}{{ item.short_zh }}{% else %}{{ item.short_en }}{% endif %}
+                  </div>
+                  <div class="ac-rl-paper-meta">
+                    <span>{{ item.venue }}</span>
+                    <span class="ac-rl-node-badge">{{ item.badge }}</span>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Downward Connector: Paradigm -> Closed Loop -->
+        <div class="ac-rl-vflow" aria-hidden="true">
+          <svg class="ac-rl-arrow-svg" viewBox="0 0 24 20" width="18" height="18">
+            <line x1="12" y1="0" x2="12" y2="14" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <polyline points="7,10 12,16 17,10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="ac-rl-flow-label">{% if is_zh %}{{ rl.paradigm.arrow_zh }}{% else %}{{ rl.paradigm.arrow_en }}{% endif %}</span>
+        </div>
+
+        <!-- Closed-Loop Simulation Pipeline -->
+        <div class="ac-rl-loop-wrap">
+          <div class="ac-rl-loop-badge">
+            <i class="fas fa-arrows-spin" aria-hidden="true"></i>
+            <span>{% if is_zh %}智能仿真闭环系统{% else %}Closed-Loop Intelligence{% endif %}</span>
+          </div>
+
+          <div class="ac-rl-loop-body">
+            <!-- Left Feedback Rail -->
+            <div class="ac-rl-feedback-rail" aria-hidden="true" title="{% if is_zh %}{{ rl.feedback.label_zh }}{% else %}{{ rl.feedback.label_en }}{% endif %}">
+              <div class="ac-rl-feedback-track">
+                <svg class="ac-rl-feedback-head" viewBox="0 0 12 12" width="10" height="10">
+                  <polyline points="4,2 9,6 4,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="ac-rl-feedback-text">
+                {% if is_zh %}{{ rl.feedback.label_zh }}{% else %}{{ rl.feedback.label_en }}{% endif %}
+              </span>
+            </div>
+
+            <!-- Pipeline Stages Column -->
+            <div class="ac-rl-stages-col">
+              {% for stage in rl.stages %}
+                <div class="ac-rl-stage ac-rl-stage--{{ stage.accent }}">
+                  <div class="ac-rl-stage-head">
+                    <span class="ac-rl-stage-idx">{{ stage.index }}</span>
+                    <div class="ac-rl-stage-titles">
+                      <div class="ac-rl-stage-title">
+                        {% if is_zh %}{{ stage.title_zh }}{% else %}{{ stage.title_en }}{% endif %}
+                      </div>
+                      <div class="ac-rl-stage-desc">
+                        {% if is_zh %}{{ stage.desc_zh }}{% else %}{{ stage.desc_en }}{% endif %}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="ac-rl-branches">
+                    {% for branch in stage.branches %}
+                      <div class="ac-rl-branch{% if branch.name_en != '' %} has-label{% endif %}">
+                        {% if branch.name_en != '' %}
+                          <div class="ac-rl-branch-label">
+                            {% if is_zh %}{{ branch.name_zh }}{% else %}{{ branch.name_en }}{% endif %}
+                          </div>
+                        {% endif %}
+                        <div class="ac-rl-blocks-stack">
+                          {% for blk in branch.blocks %}
+                            <div class="ac-rl-block-wrap">
+                              <button type="button"
+                                      class="ac-rl-block"
+                                      aria-expanded="false"
+                                      onclick="toggleRlBlock(this)">
+                                <span class="ac-rl-block-main">
+                                  <span class="ac-rl-block-title">
+                                    {% if is_zh %}{{ blk.title_zh }}{% else %}{{ blk.title_en }}{% endif %}
+                                  </span>
+                                  <span class="ac-rl-dim-pill">
+                                    {% if is_zh %}{{ blk.dim_zh }}{% else %}{{ blk.dim_en }}{% endif %}
+                                  </span>
+                                </span>
+                                <span class="ac-rl-block-right">
+                                  <span class="ac-rl-count-pill">{{ blk.items.size }}{% if is_zh %} 篇{% endif %}</span>
+                                  <i class="fas fa-chevron-down ac-rl-chev" aria-hidden="true"></i>
+                                </span>
+                              </button>
+                              <div class="ac-rl-block-drawer" hidden>
+                                {% for item in blk.items %}
+                                  <a href="#{{ item.id }}"
+                                     class="ac-rl-paper-item"
+                                     onclick="jumpToPubCard(event, '{{ item.id }}')">
+                                    <div class="ac-rl-paper-title">
+                                      {% if item.first_author %}<span class="ac-rl-star" title="{% if is_zh %}第一作者{% else %}1st Author{% endif %}">★</span>{% endif %}
+                                      {% if is_zh %}{{ item.short_zh }}{% else %}{{ item.short_en }}{% endif %}
+                                    </div>
+                                    <div class="ac-rl-paper-meta">
+                                      <span>{{ item.venue }}</span>
+                                      <span class="ac-rl-node-badge">{{ item.badge }}</span>
+                                    </div>
+                                  </a>
+                                {% endfor %}
+                              </div>
+                            </div>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+
+                {% unless forloop.last %}
+                  <div class="ac-rl-vflow ac-rl-vflow--inner" aria-hidden="true">
+                    <svg class="ac-rl-arrow-svg" viewBox="0 0 24 20" width="18" height="18">
+                      <line x1="12" y1="0" x2="12" y2="14" stroke="currentColor" stroke-width="1.8"/>
+                      <polyline points="7,10 12,16 17,10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="ac-rl-flow-label">
+                      {% if is_zh %}{{ stage.arrow_next_zh }}{% else %}{{ stage.arrow_next_en }}{% endif %}
+                    </span>
+                  </div>
+                {% endunless %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend Footer -->
+      <div class="ac-rl-footer">
+        <span class="ac-rl-legend-item">
+          <span class="ac-rl-star">★</span> {% if is_zh %}第一作者{% else %}1st Author{% endif %}
+        </span>
+        <span class="ac-rl-legend-hint">
+          <i class="fas fa-arrow-pointer" aria-hidden="true"></i>
+          {% if is_zh %}点击模块展开论文{% else %}Click block to view papers{% endif %}
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Panoramic Block Diagram Modal (Core Blocks + Click-to-Show Drawer) -->
+  <div id="ac-rl-modal" class="ac-rl-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ac-rl-modal-title">
+    <div class="ac-rl-modal-backdrop" onclick="closeResearchMapModal()"></div>
+    <div class="ac-rl-modal-dialog">
+      <div class="ac-rl-modal-head">
+        <div>
+          <span class="ac-rl-eyebrow">
+            <i class="fas fa-diagram-project" aria-hidden="true"></i>
+            {% if is_zh %}{{ rl.theme.badge_zh }}{% else %}{{ rl.theme.badge_en }}{% endif %}
+          </span>
+          <h3 id="ac-rl-modal-title" class="ac-rl-modal-title">
+            {% if is_zh %}{{ rl.theme.title_zh }}{% else %}{{ rl.theme.title_en }}{% endif %}
+          </h3>
+          <p class="ac-rl-grand-sub" style="margin-bottom:0;">
+            {% if is_zh %}{{ rl.theme.subtitle_zh }}{% else %}{{ rl.theme.subtitle_en }}{% endif %}
+          </p>
+        </div>
+        <button type="button" class="ac-rl-modal-close" onclick="closeResearchMapModal()" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="ac-rl-modal-body">
+        <!-- Paradigm Top Banner (Core Block) -->
+        <div class="ac-rl-paradigm-box ac-rl-paradigm-box--wide">
+          <span class="ac-rl-stage-pill ac-rl-pill-paradigm">
+            <i class="fas fa-compass" aria-hidden="true"></i>
+            {% if is_zh %}{{ rl.paradigm.tag_zh }}{% else %}{{ rl.paradigm.tag_en }}{% endif %}
+          </span>
+          <button type="button"
+                  class="ac-rl-block ac-rl-block--paradigm ac-rl-block--modal ac-rl-block--wide"
+                  data-block-key="paradigm"
+                  onclick="selectModalBlock(this)">
+            <span class="ac-rl-block-main">
+              <span class="ac-rl-block-title">
+                {% if is_zh %}{{ rl.paradigm.block_title_zh }}{% else %}{{ rl.paradigm.block_title_en }}{% endif %}
+              </span>
+              <span class="ac-rl-dim-pill">{% if is_zh %}{{ rl.paradigm.dim_zh }}{% else %}{{ rl.paradigm.dim_en }}{% endif %}</span>
+            </span>
+            <span class="ac-rl-block-right">
+              <span class="ac-rl-count-pill">{{ rl.paradigm.items.size }}{% if is_zh %} 篇{% endif %}</span>
+            </span>
+            <template class="ac-rl-modal-tpl">
+              <div class="ac-rl-drawer-head-info">
+                <span class="ac-rl-stage-pill ac-rl-pill-paradigm">{% if is_zh %}{{ rl.paradigm.tag_zh }}{% else %}{{ rl.paradigm.tag_en }}{% endif %}</span>
+                <strong>{% if is_zh %}{{ rl.paradigm.block_title_zh }}{% else %}{{ rl.paradigm.block_title_en }}{% endif %}</strong>
+              </div>
+              <div class="ac-rl-drawer-grid">
+                {% for item in rl.paradigm.items %}
+                  <a href="#{{ item.id }}" class="ac-rl-drawer-card" onclick="jumpToPubCard(event, '{{ item.id }}', true)">
+                    <div class="ac-rl-drawer-card-top">
+                      <span class="ac-rl-drawer-card-title">{% if is_zh %}{{ item.short_zh }}{% else %}{{ item.short_en }}{% endif %}</span>
+                      <span class="ac-rl-node-badge">{{ item.badge }}</span>
+                    </div>
+                    <div class="ac-rl-drawer-card-role">{% if is_zh %}{{ item.role_zh }}{% else %}{{ item.role_en }}{% endif %}</div>
+                    <div class="ac-rl-drawer-card-venue">{{ item.venue }}</div>
+                  </a>
+                {% endfor %}
+              </div>
+            </template>
+          </button>
+        </div>
+
+        <div class="ac-rl-vflow" aria-hidden="true">
+          <svg class="ac-rl-arrow-svg" viewBox="0 0 24 20" width="18" height="18">
+            <line x1="12" y1="0" x2="12" y2="14" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <polyline points="7,10 12,16 17,10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="ac-rl-flow-label">{% if is_zh %}{{ rl.paradigm.arrow_zh }}{% else %}{{ rl.paradigm.arrow_en }}{% endif %}</span>
+        </div>
+
+        <!-- Horizontal 3-Stage Architecture Grid (Core Blocks Only) -->
+        <div class="ac-rl-panoramic-row">
+          {% for stage in rl.stages %}
+            <div class="ac-rl-stage ac-rl-stage--{{ stage.accent }} ac-rl-stage--panoramic">
+              <div class="ac-rl-stage-head">
+                <span class="ac-rl-stage-idx">{{ stage.index }}</span>
+                <div class="ac-rl-stage-titles">
+                  <div class="ac-rl-stage-title">
+                    {% if is_zh %}{{ stage.title_zh }}{% else %}{{ stage.title_en }}{% endif %}
+                  </div>
+                  <div class="ac-rl-stage-desc">
+                    {% if is_zh %}{{ stage.desc_zh }}{% else %}{{ stage.desc_en }}{% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="ac-rl-branches ac-rl-branches--panoramic">
+                {% for branch in stage.branches %}
+                  <div class="ac-rl-branch{% if branch.name_en != '' %} has-label{% endif %}">
+                    {% if branch.name_en != '' %}
+                      <div class="ac-rl-branch-label">
+                        {% if is_zh %}{{ branch.name_zh }}{% else %}{{ branch.name_en }}{% endif %}
+                      </div>
+                    {% endif %}
+                    <div class="ac-rl-blocks-stack">
+                      {% for blk in branch.blocks %}
+                        <button type="button"
+                                class="ac-rl-block ac-rl-block--modal"
+                                data-block-key="{{ blk.key }}"
+                                onclick="selectModalBlock(this)">
+                          <span class="ac-rl-block-main">
+                            <span class="ac-rl-block-title">
+                              {% if is_zh %}{{ blk.title_zh }}{% else %}{{ blk.title_en }}{% endif %}
+                            </span>
+                            <span class="ac-rl-block-summary">
+                              {% if is_zh %}{{ blk.summary_zh }}{% else %}{{ blk.summary_en }}{% endif %}
+                            </span>
+                            <span class="ac-rl-dim-pill">
+                              {% if is_zh %}{{ blk.dim_zh }}{% else %}{{ blk.dim_en }}{% endif %}
+                            </span>
+                          </span>
+                          <span class="ac-rl-block-right">
+                            <span class="ac-rl-count-pill">{{ blk.items.size }}{% if is_zh %} 篇{% endif %}</span>
+                            <i class="fas fa-arrow-right ac-rl-chev-r" aria-hidden="true"></i>
+                          </span>
+                          <template class="ac-rl-modal-tpl">
+                            <div class="ac-rl-drawer-head-info">
+                              <span class="ac-rl-stage-idx">{{ stage.index }}</span>
+                              <strong>{% if is_zh %}{{ blk.title_zh }}{% else %}{{ blk.title_en }}{% endif %}</strong>
+                              <span class="ac-rl-dim-pill">{% if is_zh %}{{ blk.dim_zh }}{% else %}{{ blk.dim_en }}{% endif %}</span>
+                            </div>
+                            <div class="ac-rl-drawer-grid">
+                              {% for item in blk.items %}
+                                <a href="#{{ item.id }}"
+                                   class="ac-rl-drawer-card{% if item.first_author %} is-first-author{% endif %}"
+                                   onclick="jumpToPubCard(event, '{{ item.id }}', true)">
+                                  <div class="ac-rl-drawer-card-top">
+                                    <span class="ac-rl-drawer-card-title">
+                                      {% if item.first_author %}<span class="ac-rl-star">★</span>{% endif %}
+                                      {% if is_zh %}{{ item.short_zh }}{% else %}{{ item.short_en }}{% endif %}
+                                    </span>
+                                    <span class="ac-rl-node-badge">{{ item.badge }}</span>
+                                  </div>
+                                  <div class="ac-rl-drawer-card-role">
+                                    {% if is_zh %}{{ item.role_zh }}{% else %}{{ item.role_en }}{% endif %}
+                                  </div>
+                                  <div class="ac-rl-drawer-card-venue">{{ item.venue }}</div>
+                                </a>
+                              {% endfor %}
+                            </div>
+                          </template>
+                        </button>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            {% unless forloop.last %}
+              <div class="ac-rl-hflow" aria-hidden="true">
+                <svg class="ac-rl-arrow-svg" viewBox="0 0 28 24" width="24" height="20">
+                  <line x1="0" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2"/>
+                  <polyline points="16,7 23,12 16,17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="ac-rl-hflow-label">
+                  {% if is_zh %}{{ stage.arrow_next_zh }}{% else %}{{ stage.arrow_next_en }}{% endif %}
+                </span>
+              </div>
+            {% endunless %}
+          {% endfor %}
+        </div>
+
+        <!-- Bottom Feedback Bar in Panoramic View -->
+        <div class="ac-rl-panoramic-feedback" aria-hidden="true">
+          <div class="ac-rl-panoramic-fb-track">
+            <svg class="ac-rl-panoramic-fb-head" viewBox="0 0 12 12" width="11" height="11">
+              <polyline points="2,8 6,3 10,8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="ac-rl-panoramic-fb-pill">
+            <i class="fas fa-rotate-left" aria-hidden="true"></i>
+            {% if is_zh %}{{ rl.feedback.label_zh }}{% else %}{{ rl.feedback.label_en }}{% endif %}
+          </span>
+        </div>
+
+        <!-- Click-to-Reveal Selected Module Papers Panel -->
+        <div id="ac-rl-modal-drawer" class="ac-rl-modal-drawer">
+          <div id="ac-rl-modal-drawer-empty" class="ac-rl-drawer-empty">
+            <i class="fas fa-hand-pointer" aria-hidden="true"></i>
+            <span>{% if is_zh %}{{ rl.modal_hint.empty_zh }}{% else %}{{ rl.modal_hint.empty_en }}{% endif %}</span>
+          </div>
+          <div id="ac-rl-modal-drawer-content" class="ac-rl-drawer-content" hidden>
+            <div class="ac-rl-drawer-toolbar">
+              <div id="ac-rl-modal-drawer-header"></div>
+              <button type="button" class="ac-rl-drawer-clear" onclick="clearModalBlock()">
+                <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                <span>{% if is_zh %}{{ rl.modal_hint.close_drawer_zh }}{% else %}{{ rl.modal_hint.close_drawer_en }}{% endif %}</span>
+              </button>
+            </div>
+            <div id="ac-rl-modal-drawer-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
