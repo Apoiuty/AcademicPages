@@ -1,5 +1,19 @@
 [
   {
+    "title": "鬼书",
+    "raw_title": "看过鬼书",
+    "action": "看过",
+    "link": "https://movie.douban.com/subject/25785812/",
+    "subject_id": "25785812",
+    "media_type": "movie",
+    "rating": "力荐",
+    "stars": 5,
+    "poster": "images/douban/25785812.jpg",
+    "poster_url": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2167358933.jpg",
+    "date": "2026-12-13",
+    "short_date": "12-13"
+  },
+  {
     "title": "悲惨世界",
     "raw_title": "想看悲惨世界",
     "action": "想看",
@@ -122,20 +136,6 @@
     "stars": 5,
     "poster": "images/douban/36144733.jpg",
     "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2889952516.jpg",
-    "date": "2026-11-12",
-    "short_date": "11-12"
-  },
-  {
-    "title": "你不会孤单",
-    "raw_title": "想看你不会孤单",
-    "action": "想看",
-    "link": "https://movie.douban.com/subject/35282951/",
-    "subject_id": "35282951",
-    "media_type": "movie",
-    "rating": "",
-    "stars": 0,
-    "poster": "images/douban/35282951.jpg",
-    "poster_url": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2783855500.jpg",
     "date": "2026-11-12",
     "short_date": "11-12"
   }
