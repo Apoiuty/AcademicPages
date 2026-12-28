@@ -1,5 +1,19 @@
 [
   {
+    "title": "男人",
+    "raw_title": "看过男人",
+    "action": "看过",
+    "link": "https://movie.douban.com/subject/35341588/",
+    "subject_id": "35341588",
+    "media_type": "movie",
+    "rating": "推荐",
+    "stars": 4,
+    "poster": "images/douban/35341588.jpg",
+    "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2867939386.jpg",
+    "date": "2026-12-27",
+    "short_date": "12-27"
+  },
+  {
     "title": "罪恶之家",
     "raw_title": "看过罪恶之家",
     "action": "看过",
@@ -40,20 +54,6 @@
     "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2938352566.jpg",
     "date": "2026-12-21",
     "short_date": "12-21"
-  },
-  {
-    "title": "男人",
-    "raw_title": "想看男人",
-    "action": "想看",
-    "link": "https://movie.douban.com/subject/35341588/",
-    "subject_id": "35341588",
-    "media_type": "movie",
-    "rating": "",
-    "stars": 0,
-    "poster": "images/douban/35341588.jpg",
-    "poster_url": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p2867939386.jpg",
-    "date": "2026-12-20",
-    "short_date": "12-20"
   },
   {
     "title": "圣鹿之死",
